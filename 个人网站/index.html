@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en" style="scroll-behavior: smooth;">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zhong Caitong — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400;1,6..72,600&family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            headline: ['Newsreader', 'Georgia', 'serif'],
+            body: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            primary: '#09396f',
+            'primary-light': '#1a4f8a',
+            'bg-base': '#faf9f6',
+            'surface-low': '#f4f3f1',
+            'surface-mid': '#eceae6',
+            'text-secondary': '#434750',
+            'border-subtle': 'rgba(9,57,111,0.12)',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    section[id] {
+      scroll-margin-top: 5rem;
+    }
+    /* Mobile nav toggle */
+    #nav-toggle { display: none; }
+    #nav-toggle:checked ~ #mobile-menu { display: flex; }
+    .timeline-line {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(9,57,111,0.15);
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -5px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #09396f;
+      border: 2px solid #faf9f6;
+      box-shadow: 0 0 0 2px rgba(9,57,111,0.3);
+    }
+    /* Timeline list — no browser bullets, dash is part of text */
+    .timeline-list {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+    }
+    .timeline-list li {
+      padding-left: 1rem;
+      text-indent: -1rem;
+    }
+    /* Force remove all bullets from experience lists */
+    ul.list-none {
+      list-style: none !important;
+      padding-left: 0 !important;
+      margin-left: 0 !important;
+    }
+    ul.list-none li {
+      list-style: none !important;
+      list-style-type: none !important;
+    }
+    ul.list-none li::before,
+    ul.list-none li::marker {
+      display: none !important;
+      content: none !important;
+    }
+    .skill-tag {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      background: #f4f3f1;
+      border: 1px solid rgba(9,57,111,0.15);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #09396f;
+    }
+    .edu-tag {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      background: rgba(9,57,111,0.08);
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: #09396f;
+    }
+    .photo-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f4f3f1;
+    }
+    /* Smooth underline nav active */
+    .nav-link {
+      position: relative;
+      color: rgba(26,28,26,0.55);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: #09396f; }
+    /* Card hover */
+    .bento-card {
+      transition: transform 0.25s cubic-bezier(0.19,1,0.22,1), box-shadow 0.25s cubic-bezier(0.19,1,0.22,1);
+    }
+    .bento-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(9,57,111,0.1);
+    }
+    /* Slider */
+    .slider-track { will-change: transform; }
+    .slider-img {
+      flex-shrink: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .slider-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(250,249,246,0.85);
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #09396f;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 10;
+    }
+    .slider-btn .material-symbols-outlined { font-size: 18px; }
+    .slider-btn-left  { left: 8px; }
+    .slider-btn-right { right: 8px; }
+    [id^="slider-"]:hover .slider-btn { opacity: 1; }
+    .slider-dots {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(250,249,246,0.5);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .dot.active {
+      background: #faf9f6;
+      transform: scale(1.3);
+    }
+  </style>
+</head>
+<body class="bg-bg-base text-gray-900 font-body antialiased">
+
+  <!-- ======================== NAV ======================== -->
+  <nav class="fixed top-0 w-full z-50 bg-[#faf9f6]/85 backdrop-blur-xl border-b border-[rgba(9,57,111,0.08)]">
+    <div class="flex justify-between items-center px-6 md:px-12 py-5 max-w-6xl mx-auto">
+
+      <!-- Logo -->
+      <a href="#" class="font-headline italic text-xl text-primary tracking-tight">Zhong Caitong</a>
+
+      <!-- Desktop links -->
+      <div class="hidden md:flex items-center gap-10">
+        <a href="#experience" class="nav-link">Experience</a>
+        <a href="#interests" class="nav-link">Interests</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </div>
+
+      <!-- Mobile hamburger -->
+      <label for="nav-toggle" class="md:hidden cursor-pointer text-primary">
+        <span class="material-symbols-outlined text-3xl">menu</span>
+      </label>
+    </div>
+
+    <!-- Mobile dropdown -->
+    <input type="checkbox" id="nav-toggle" />
+    <div id="mobile-menu" class="hidden flex-col bg-[#faf9f6] border-t border-[rgba(9,57,111,0.08)] px-6 py-4 gap-4 md:hidden">
+      <a href="#experience" class="nav-link py-2" onclick="document.getElementById('nav-toggle').checked=false">Experience</a>
+      <a href="#interests" class="nav-link py-2" onclick="document.getElementById('nav-toggle').checked=false">Interests</a>
+      <a href="#contact" class="nav-link py-2" onclick="document.getElementById('nav-toggle').checked=false">Contact</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ======================== HERO ======================== -->
+    <section id="hero" class="pt-36 pb-28 px-6 md:px-12 max-w-6xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-center">
+
+        <!-- Left: Text -->
+        <div class="lg:col-span-7 order-2 lg:order-1">
+
+          <!-- Eyebrow -->
+          <span class="font-body text-xs uppercase tracking-[0.22em] text-text-secondary mb-5 block">
+            Economics &nbsp;·&nbsp; Data &nbsp;·&nbsp; AI
+          </span>
+
+          <!-- Headline -->
+          <h1 class="font-headline text-5xl md:text-6xl lg:text-7xl text-primary leading-[1.08] tracking-tight mb-6">
+            Zhong<br/>
+            <span class="italic font-normal">Caitong.</span>
+          </h1>
+
+          <!-- Tagline -->
+          <p class="font-body text-lg md:text-xl text-text-secondary leading-relaxed mb-6 max-w-lg">
+            With curiosity — bridging AI, data,<br class="hidden md:block"/> and real-world complexity.
+          </p>
+
+          <!-- Bio -->
+          <div class="font-body text-base text-text-secondary leading-relaxed mb-8 max-w-lg space-y-4">
+            <p>I'm Caitong Zhong and I go by Betty.</p>
+            <p>I'm 23, from Guangzhou, China, and currently based in Hong Kong.</p>
+            <p>I'm a consultant and banker turned Product Manager.</p>
+            <p>I like products that feel inevitable, brands that travel, and systems that change behavior.</p>
+          </div>
+
+          <!-- Quote -->
+          <blockquote class="border-l-2 border-primary pl-5 mb-10 max-w-sm">
+            <p class="font-headline italic text-xl text-primary leading-snug">
+              "Expect nothing, take jumps."
+            </p>
+          </blockquote>
+
+          <!-- CTAs -->
+          <div class="flex flex-wrap items-center gap-4">
+            <a href="#experience"
+               class="bg-primary text-white px-7 py-3 text-sm font-semibold tracking-wide hover:bg-primary-light transition-colors flex items-center gap-2 group">
+              View Experience
+              <span class="material-symbols-outlined text-base group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </a>
+            <a href="#contact"
+               class="border border-primary text-primary px-7 py-3 text-sm font-semibold tracking-wide hover:bg-primary hover:text-white transition-colors">
+              Contact Me
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Photo -->
+        <div class="lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end">
+          <div class="w-64 h-80 md:w-72 md:h-96 lg:w-80 lg:h-[420px] overflow-hidden shadow-md" style="border-radius: 0.25rem;">
+            <img
+              src="photo.JPG"
+              alt="Zhong Caitong"
+              class="w-full h-full object-cover transition-all duration-700"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+            />
+            <div class="photo-fallback" style="display:none;">
+              <svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="100" cy="100" r="100" fill="#f4f3f1"/>
+                <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle"
+                      font-family="Newsreader, Georgia, serif" font-size="56" font-style="italic"
+                      fill="#09396f" opacity="0.7">ZC</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================== SKILLS BENTO ======================== -->
+    <section id="skills" class="bg-surface-low py-24 px-6 md:px-12">
+      <div class="max-w-6xl mx-auto">
+
+        <div class="mb-14">
+          <span class="font-body text-xs uppercase tracking-[0.22em] text-text-secondary block mb-3">Core Capabilities</span>
+          <h2 class="font-headline text-4xl text-primary tracking-tight">Focused Disciplines</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+          <!-- Card 1: AI Product -->
+          <div class="bento-card bg-white border border-[rgba(9,57,111,0.1)] p-8 flex flex-col gap-5">
+            <span class="material-symbols-outlined text-3xl text-primary">analytics</span>
+            <div>
+              <h3 class="font-headline text-2xl text-primary mb-3">AI Product Thinking</h3>
+              <ul class="font-body text-sm text-text-secondary space-y-1.5 leading-relaxed">
+                <li>LLM evaluation across 6 models</li>
+                <li>Prompt engineering (CoT + RAG)</li>
+                <li>PRD writing & product roadmaps</li>
+                <li>Training data pipelines via Dify</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Card 2: Data (highlighted) -->
+          <div class="bento-card bg-primary p-8 flex flex-col gap-5">
+            <span class="material-symbols-outlined text-3xl text-white opacity-80">query_stats</span>
+            <div>
+              <h3 class="font-headline text-2xl text-white mb-3">Data & Analytics</h3>
+              <ul class="font-body text-sm text-white/75 space-y-1.5 leading-relaxed">
+                <li>Python · SQL · R · Stata · SPSS</li>
+                <li>Regression, RFM, K-means clustering</li>
+                <li>Tableau data visualization</li>
+                <li>Time-series & market analysis</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Card 3: Communication -->
+          <div class="bento-card bg-white border border-[rgba(9,57,111,0.1)] p-8 flex flex-col gap-5">
+            <span class="material-symbols-outlined text-3xl text-primary">forum</span>
+            <div>
+              <h3 class="font-headline text-2xl text-primary mb-3">Communication & Strategy</h3>
+              <ul class="font-body text-sm text-text-secondary space-y-1.5 leading-relaxed">
+                <li>500+ user interviews & NLP analysis</li>
+                <li>Stakeholder & cross-team management</li>
+                <li>Consulting deliverables & reports</li>
+                <li>Community operations (1000+ users)</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== EXPERIENCE ======================== -->
+    <section id="experience" class="py-24 px-6 md:px-12">
+      <div class="max-w-6xl mx-auto">
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-20">
+
+          <!-- Sticky left label -->
+          <div class="md:col-span-3 md:sticky md:top-28 h-fit">
+            <span class="font-body text-xs uppercase tracking-[0.22em] text-text-secondary block mb-3">Career</span>
+            <h2 class="font-headline text-4xl text-primary tracking-tight mb-4">Experience</h2>
+            <div class="w-12 h-0.5 bg-primary mb-6"></div>
+            <p class="font-body text-sm text-text-secondary leading-relaxed">
+              Across AI product, finance, social entrepreneurship, and strategy.
+            </p>
+          </div>
+
+          <!-- Timeline -->
+          <div class="md:col-span-9">
+            <div class="relative pl-8" style="border-left: 2px solid rgba(9,57,111,0.15);">
+
+              <!-- Education sub-header -->
+              <div class="mb-8 relative">
+                <span class="font-body text-xs uppercase tracking-[0.22em] text-text-secondary block mb-6">Education</span>
+
+                <!-- HKU -->
+                <div class="mb-10 relative">
+                  <div class="timeline-dot" style="background:#09396f; opacity:0.5;"></div>
+                  <div class="mb-2">
+                    <h3 class="font-body text-base font-semibold text-primary leading-tight">
+                      MSc in Business Analytics
+                    </h3>
+                    <p class="font-body text-sm text-text-secondary mt-0.5">The University of Hong Kong</p>
+                    <p class="font-body text-sm italic text-text-secondary mt-0.5">Sep. 2025 – Jun. 2027</p>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 mt-2">
+                    <span class="edu-tag">Decision Analysis</span>
+                    <span class="edu-tag">Machine Learning</span>
+                    <span class="edu-tag">Data Analytics</span>
+                  </div>
+                </div>
+
+                <!-- HKBU -->
+                <div class="mb-10 relative">
+                  <div class="timeline-dot" style="background:#09396f; opacity:0.5;"></div>
+                  <div class="mb-2">
+                    <h3 class="font-body text-base font-semibold text-primary leading-tight">
+                      BSc in Applied Economics &nbsp;<span class="font-normal text-text-secondary text-sm">GPA 3.7/4.0 · Top 5%</span>
+                    </h3>
+                    <p class="font-body text-sm text-text-secondary mt-0.5">Hong Kong Baptist University</p>
+                    <p class="font-body text-sm italic text-text-secondary mt-0.5">Sep. 2021 – Jun. 2025</p>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 mt-2">
+                    <span class="edu-tag">Econometrics</span>
+                    <span class="edu-tag">Time Series</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Work Experience divider -->
+              <div class="mb-8 -ml-8 pl-8 pt-8 border-t border-[rgba(9,57,111,0.1)]">
+                <span class="font-body text-xs uppercase tracking-[0.22em] text-text-secondary block mb-2">Work Experience</span>
+              </div>
+
+              <!-- Entry 1: Xiaohongshu -->
+              <div class="mb-16 relative">
+                <div class="timeline-dot"></div>
+                <div class="mb-3">
+                  <h3 class="font-body text-lg font-semibold text-primary leading-tight">
+                    AI Product Intern <span class="font-normal text-text-secondary">— Xiaohongshu (RED)</span>
+                  </h3>
+                  <p class="font-body text-sm italic text-text-secondary mt-0.5">Mar. 2025 – Jun. 2025</p>
+                </div>
+                <p class="font-body text-xs text-text-secondary mb-3 italic">Key Objective: End-to-end development of the "Diandian" AI intelligence system, covering LLM benchmarking, Prompt engineering, SFT data synthesis, and annotation platform restructuring.</p>
+                <div class="font-body text-sm text-text-secondary space-y-2 leading-relaxed mb-4">
+                  <p>Constructed a comprehensive LLM evaluation framework for vertical scenarios (Food, Travel, etc.), incorporating user intent recognition, semantic alignment, and multi-dimensional sentiment analysis. Benchmarked against 6 mainstream LLMs, driving Prompt iterations that increased intent recognition accuracy to 90%.</p>
+                  <p>Designed an end-to-end "Intent Recognition → Knowledge Retrieval → Response Generation" workflow using CoT and RAG. Achieved 90% model labeling accuracy and 85% recall rate, improving QA pass rates by 12%.</p>
+                  <p>Utilized Dify to architect an automated SFT data synthesis pipeline. Generated 20,000+ high-quality training samples across 6 core intent scenarios and developed 20+ reusable adaptive Prompt templates, reducing cold-start time for new features.</p>
+                  <p>Led PRD development for Annotation Platform V2.0. Transformed business rules into automated validation modules integrated into the data pipeline, boosting overall labeling accuracy by 20%+ and shortening the delivery cycle from 3 days to 1 day.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <span class="skill-tag">LLM Evaluation</span>
+                  <span class="skill-tag">Prompt Engineering</span>
+                  <span class="skill-tag">Product Management</span>
+                  <span class="skill-tag">Dify</span>
+                </div>
+              </div>
+
+              <!-- Entry 2: GF Bank -->
+              <div class="mb-16 relative">
+                <div class="timeline-dot"></div>
+                <div class="mb-3">
+                  <h3 class="font-body text-lg font-semibold text-primary leading-tight">
+                    Investment Banking Intern <span class="font-normal text-text-secondary">— GF Bank</span>
+                  </h3>
+                  <p class="font-body text-sm italic text-text-secondary mt-0.5">Jun. 2024 – Jul. 2024</p>
+                </div>
+                <div class="font-body text-sm text-text-secondary space-y-2 leading-relaxed mb-4">
+                  <p>Conducted financial due diligence for M&amp;A loan applicants; analyzed 3 years of financial statements and identified 3 key data anomalies via quantitative regression, enhancing risk penetration.</p>
+                  <p>Built a risk warning scoring model using Stata &amp; Excel; performed time-series analysis on bond issuance rates and comparable valuations to identify potential default factors.</p>
+                  <p>Visualized credit stratification via Tableau, significantly improving team decision-making efficiency during the due diligence phase.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <span class="skill-tag">Financial Analysis</span>
+                  <span class="skill-tag">Stata</span>
+                  <span class="skill-tag">Tableau</span>
+                  <span class="skill-tag">Risk Modeling</span>
+                </div>
+              </div>
+
+              <!-- Entry 3: Shanghai Yiyou -->
+              <div class="mb-16 relative">
+                <div class="timeline-dot"></div>
+                <div class="mb-3">
+                  <h3 class="font-body text-lg font-semibold text-primary leading-tight">
+                    Product Strategist <span class="font-normal text-text-secondary">— Shanghai Yiyou Youth Center</span>
+                  </h3>
+                  <p class="font-body text-sm italic text-text-secondary mt-0.5">Oct. 2022 – Jun. 2023</p>
+                </div>
+                <div class="font-body text-sm text-text-secondary space-y-2 leading-relaxed mb-4">
+                  <p>Led the "Tea Residue Empowerment" sustainability initiative; developed eco-friendly straws and paper from surplus tea residue and launched a WeChat mini-program for campus collection and sales.</p>
+                  <p>Built a dynamic user segmentation system using Python, RFM modeling, and K-means clustering; drove a 25% increase in repeat purchase rate and 3× growth in daily orders.</p>
+                  <p>Analyzed 15,000+ survey responses via Stata regression to identify key UX factors; iterated on product features twice, increasing core feature satisfaction by 15%.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <span class="skill-tag">Python</span>
+                  <span class="skill-tag">RFM</span>
+                  <span class="skill-tag">K-means</span>
+                  <span class="skill-tag">Growth Operations</span>
+                </div>
+              </div>
+
+              <!-- Entry 4: Mercer -->
+              <div class="mb-16 relative">
+                <div class="timeline-dot"></div>
+                <div class="mb-3">
+                  <h3 class="font-body text-lg font-semibold text-primary leading-tight">
+                    Management Consulting Intern <span class="font-normal text-text-secondary">— Mercer Consulting</span>
+                  </h3>
+                  <p class="font-body text-sm italic text-text-secondary mt-0.5">Jul. 2022 – Aug. 2022</p>
+                </div>
+                <div class="font-body text-sm text-text-secondary space-y-2 leading-relaxed mb-4">
+                  <p>Led hyaluronic acid market research; combined NLP sentiment analysis of social media with 500+ in-depth user interviews to identify 5 core user personas and classify high-frequency motivations.</p>
+                  <p>Designed a Gen Z-targeted virtual IP with a full 4P marketing strategy from brand positioning to distribution channels.</p>
+                  <p>Validated visual style and pricing strategies via A/B testing; delivered a 20+ page commercial report with actionable go-to-market recommendations.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <span class="skill-tag">NLP</span>
+                  <span class="skill-tag">User Research</span>
+                  <span class="skill-tag">A/B Testing</span>
+                  <span class="skill-tag">Strategy</span>
+                </div>
+              </div>
+
+              <!-- Entry 5: Ali Entertainment -->
+              <div class="mb-16 relative">
+                <div class="timeline-dot"></div>
+                <div class="mb-3">
+                  <h3 class="font-body text-lg font-semibold text-primary leading-tight">
+                    Campus Representative <span class="font-normal text-text-secondary">— Alibaba Digital Media &amp; Entertainment Group</span>
+                  </h3>
+                  <p class="font-body text-sm italic text-text-secondary mt-0.5">Jul. 2022 – Dec. 2022</p>
+                </div>
+                <div class="font-body text-sm text-text-secondary space-y-2 leading-relaxed mb-4">
+                  <p>Planned and executed 5 hybrid events (online/offline) covering media internships and film/TV discussions, with an average of 250+ participants per event.</p>
+                  <p>Campaigns drove a 30% surge in new user registrations and reactivated dormant users on the target app, increasing participant retention by 20% month-over-month.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <span class="skill-tag">Event Operations</span>
+                  <span class="skill-tag">Community Growth</span>
+                </div>
+              </div>
+
+            </div><!-- end timeline -->
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== INTERESTS ======================== -->
+    <section id="interests" class="bg-surface-low py-24 px-6 md:px-12">
+      <div class="max-w-6xl mx-auto">
+
+        <div class="mb-14">
+          <span class="font-body text-xs uppercase tracking-[0.22em] text-text-secondary block mb-3">Beyond Work</span>
+          <h2 class="font-headline text-4xl text-primary tracking-tight">Interests</h2>
+        </div>
+
+        <div class="flex flex-col gap-16">
+
+          <!-- ── MUSIC & ALBUMS ── -->
+          <div>
+            <div class="flex items-baseline gap-4 mb-6">
+              <h3 class="font-headline text-2xl text-primary">Music & Albums</h3>
+              <span class="font-body text-xs uppercase tracking-widest text-text-secondary">8 records</span>
+            </div>
+            <!-- Equal-size album grid: 4 across on desktop, 2 on mobile -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div class="aspect-square overflow-hidden bg-surface-mid"><img src="music-1.jpg" alt="Album 1" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/></div>
+              <div class="aspect-square overflow-hidden bg-surface-mid"><img src="music-2.jpg" alt="Album 2" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/></div>
+              <div class="aspect-square overflow-hidden bg-surface-mid"><img src="music-3.jpg" alt="Album 3" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/></div>
+              <div class="aspect-square overflow-hidden bg-surface-mid"><img src="music-4.jpg" alt="Album 4" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/></div>
+              <div class="aspect-square overflow-hidden bg-surface-mid"><img src="music-5.jpg" alt="Album 5" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/></div>
+              <div class="aspect-square overflow-hidden bg-surface-mid"><img src="music-6.jpg" alt="Album 6" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/></div>
+              <div class="aspect-square overflow-hidden bg-surface-mid"><img src="music-7.jpg" alt="Album 7" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/></div>
+              <div class="aspect-square overflow-hidden bg-surface-mid"><img src="music-8.jpg" alt="Album 8" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/></div>
+            </div>
+          </div>
+
+          <!-- ── SPORTS ── -->
+          <div>
+            <div class="flex items-baseline gap-4 mb-2">
+              <h3 class="font-headline text-2xl text-primary">Sports</h3>
+            </div>
+            <p class="font-body text-sm text-text-secondary mb-6">Tennis &nbsp;·&nbsp; Swimming &nbsp;·&nbsp; Hiking</p>
+            <!-- 2 images side by side -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="aspect-[4/3] overflow-hidden bg-surface-mid"><img src="sports-1.jpg" alt="Sports 1" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/></div>
+              <div class="aspect-[4/3] overflow-hidden bg-surface-mid"><img src="sports-2.jpg" alt="Sports 2" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/></div>
+            </div>
+          </div>
+
+          <!-- ── FILM ── -->
+          <div>
+            <div class="flex items-baseline gap-4 mb-2">
+              <h3 class="font-headline text-2xl text-primary">Film</h3>
+            </div>
+            <p class="font-body text-sm text-text-secondary mb-6">
+              I love film and photography — films like <span class="italic">La La Land</span>, <span class="italic">Interstellar</span>, <span class="italic">Tenet</span>, and <span class="italic">Green Book</span>.
+            </p>
+            <!-- 2 images stacked in 2 rows with captions -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <div class="aspect-[4/3] overflow-hidden bg-surface-mid mb-3"><img src="film-1.jpg" alt="Film 1" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/></div>
+                <p class="font-body text-xs text-text-secondary italic">Behind the scenes</p>
+              </div>
+              <div>
+                <div class="aspect-[4/3] overflow-hidden bg-surface-mid mb-3"><img src="film-2.jpg" alt="Film 2" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/></div>
+                <p class="font-body text-xs text-text-secondary italic">Behind the scenes</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== CONTACT ======================== -->
+    <section id="contact" class="py-24 px-6 md:px-12">
+      <div class="max-w-6xl mx-auto">
+
+        <div class="mb-14">
+          <span class="font-body text-xs uppercase tracking-[0.22em] text-text-secondary block mb-3">Get In Touch</span>
+          <h2 class="font-headline text-4xl text-primary tracking-tight">Contact</h2>
+        </div>
+
+        <div class="max-w-2xl">
+          <h3 class="font-headline italic text-2xl text-primary mb-6">"In The Age Of AI Slop, Taste Is The Moat."</h3>
+          <div class="font-body text-base text-text-secondary leading-relaxed space-y-4 mb-10">
+            <p>When everyone can ship software, technical execution becomes table stakes. The durable edge shifts to taste and distribution.</p>
+            <p>In the AI era, the two profiles with the biggest upside are Designer + PM and GTM + PM. Both combine product judgment with either craft or distribution.</p>
+            <p>As building gets easier, code is no longer the strongest moat. More people can make products, so the competitive edge shifts toward sharp taste and clear go-to-market instincts.</p>
+            <p>The winner is not just the team that can build; it is the team that knows what to build, how to position it, and how to sell it.</p>
+          </div>
+
+          <a href="mailto:bettyes1@163.com"
+             class="group flex items-center gap-5 bg-surface-low border border-[rgba(9,57,111,0.12)] p-6 hover:border-primary hover:bg-white transition-all">
+            <span class="material-symbols-outlined text-2xl text-primary group-hover:scale-110 transition-transform">mail</span>
+            <div>
+              <p class="font-body text-xs uppercase tracking-widest text-text-secondary mb-0.5">Email</p>
+              <p class="font-body text-base font-medium text-primary">bettyes1@163.com</p>
+            </div>
+            <span class="material-symbols-outlined text-xl text-text-secondary ml-auto group-hover:translate-x-1 transition-transform">arrow_forward</span>
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================== QUOTE BAND ======================== -->
+    <section class="bg-primary py-20 px-6 md:px-12 text-center">
+      <div class="max-w-3xl mx-auto">
+        <span class="material-symbols-outlined text-4xl text-white opacity-30 mb-6 block">format_quote</span>
+        <blockquote class="font-headline italic text-3xl md:text-4xl text-white leading-tight mb-6">
+          "Expect nothing, take jumps."
+        </blockquote>
+        <cite class="font-body text-xs uppercase tracking-[0.25em] text-white/40 not-italic">— Zhong Caitong</cite>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================== FOOTER ======================== -->
+  <footer class="bg-[#f4f3f1] border-t border-[rgba(9,57,111,0.08)]">
+    <div class="flex flex-col md:flex-row justify-between items-center px-6 md:px-12 py-10 max-w-6xl mx-auto gap-4">
+      <span class="font-headline italic text-primary text-lg">Zhong Caitong</span>
+      <p class="font-body text-xs uppercase tracking-widest text-text-secondary">
+        © 2025 Zhong Caitong &nbsp;·&nbsp; Built with curiosity
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Slider state
+    const sliderState = {
+      music:  { current: 0, total: 8 },
+      sports: { current: 0, total: 4 },
+      film:   { current: 0, total: 2 },
+    };
+
+    // Build dots on load
+    Object.entries(sliderState).forEach(([name, s]) => {
+      const container = document.getElementById('dots-' + name);
+      for (let i = 0; i < s.total; i++) {
+        const d = document.createElement('div');
+        d.className = 'dot' + (i === 0 ? ' active' : '');
+        d.onclick = () => goTo(name, i);
+        container.appendChild(d);
+      }
+    });
+
+    function goTo(name, index) {
+      const s = sliderState[name];
+      s.current = (index + s.total) % s.total;
+      const track = document.querySelector('#slider-' + name + ' .slider-track');
+      track.style.transform = 'translateX(-' + (s.current * (100 / s.total)) + '%)';
+      document.querySelectorAll('#dots-' + name + ' .dot').forEach((d, i) => {
+        d.classList.toggle('active', i === s.current);
+      });
+    }
+
+    function slide(name, dir) {
+      goTo(name, sliderState[name].current + dir);
+    }
+  </script>
+</body>
+</html>
